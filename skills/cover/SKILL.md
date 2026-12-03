@@ -79,11 +79,11 @@ Write the letter body as **plain text in chat** (not a file). The draft must fol
 
 Then ask **one** proceed question (`AskUserQuestion`), always last, with the letter's shape recapped in the question (hook used, achievements featured, gaps handled):
 
-1. **Approve and compile**: move to Step 5 and write the `.tex`.
-2. **Approve with the tweaks I picked**: apply the selections, then write.
+1. **Approve and compile**: writes and compiles the letter as shown, with every Gate 1/Gate 2 answer and picked tweak already applied (move to Step 5).
+2. **Fix company or role**: the user gives the right name, you re-resolve the target folder, then re-ask this gate.
 3. **Revise the draft first**: re-draft, no files written.
 
-Only a proceed selection authorizes Step 5. If a Gate 1 or Gate 2 answer, or an approved tweak, materially changes the letter, re-post the revised body and **re-run Gate 3**. Never act on a stale approval.
+Only **Approve and compile** authorizes Step 5. Fold every gate answer into the posted draft before asking, so approving means approving exactly what is on screen. If a Gate 1 or Gate 2 answer, or an approved tweak, materially changes the letter, re-post the revised body and **re-run Gate 3**. Never act on a stale approval.
 
 ## Step 5: Write the .tex
 
