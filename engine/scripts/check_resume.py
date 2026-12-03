@@ -41,7 +41,8 @@ if present), using workspace/master-resume.tex as the source of truth:
    13. Recruiter-scan format (Hard Constraint 13), career-ops masters only
        (the master defines \\resumeSummary): at most one \\textbf span per
        Experience/Projects bullet (warn on zero), at most two in the
-       Professional Summary, and every Summary number must exist in master
+       Professional Summary, the Summary is not left empty, and every Summary
+       number must exist in master
 
   Sections are found by kind: a heading named "Experience" or containing
   it ("Professional Experience"), and likewise for Education, Projects,
@@ -697,6 +698,10 @@ def check_recruiter_format(rep: Report, fname: str, secs: dict, master_text: str
         rep.warn(fname, "no Professional Summary section (Hard Constraint 13)")
         return
     summary = secs[summary_key]
+    m = re.search(r"\\resumeSummary\s*\{", summary)
+    if m and not norm(read_group(summary, m.end() - 1)[0]):
+        rep.error(fname, "Professional Summary is empty: write a fresh 2-3 sentence summary "
+                         "for this JD (the master leaves it blank on purpose, Hard Constraint 13)")
     n = len(BOLD_SPAN.findall(summary))
     if n > 2:
         rep.error(fname, f"{n} bold spans in the Summary, max 2 (Hard Constraint 13)")
