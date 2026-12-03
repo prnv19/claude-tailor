@@ -40,7 +40,8 @@ If `python3`, `pdflatex`, or `latex-packages` is missing, give the exact install
 
 1. If `master=ok` already exists, ask before touching it: **Keep my master** (stop here, report it is ready) / **Re-import from a new resume** (the current master is backed up first) / **Just recompile it** (jump to Step 5).
    - Re-import: first run `workspace.sh backup`, which copies it to `workspace/master-resume.backup-<date>.tex`. Never overwrite a master without that backup.
-2. Run `workspace.sh init`. It creates `workspace/inbox/`, `workspace/applications/`, and `workspace/build/`, and copies the template in only when no master exists.
+2. **Pick the style** (only when no master exists yet), as one choice question: **Career-ops style (Recommended)** (Helvetica, teal and purple accents, headline and Professional Summary, one bold result per bullet) / **Classic** (navy Computer Modern, contact icons, no summary). Then run `workspace.sh init` for career-ops or `workspace.sh init --style classic`.
+   `init` creates `workspace/inbox/`, `workspace/applications/`, and `workspace/build/`, and copies the template in only when no master exists.
 3. If `gitignore=MISSING` (the folder is a git repo and `workspace/` is not ignored), ask: **Add workspace/ to .gitignore** (recommended, keeps resumes and PII out of commits) / **Leave it**. On yes, append a `workspace/` line to the project's `.gitignore`.
 
 ## Step 3: Get the source resume
@@ -60,7 +61,7 @@ Read the source:
 
 - `.pdf`: Read it directly. If the text comes out garbled, try `pdftotext -layout`.
 - `.docx`: `textutil -convert txt -stdout <file>` on macOS. Elsewhere, ask the user to export it to PDF and save that in the project folder.
-- `.tex`: read it. If its preamble is already this template's (it came from this plugin), keep its content as is. Otherwise it is the user's own layout, so ask **one** question: **Convert to the bundled template** (Jake's Resume layout. The content moves over, the original look is not kept) / **Keep my own layout** (the agent adapts the file so the tailoring engine can work with it, Step 4b). Never convert a custom layout without asking.
+- `.tex`: read it. If its preamble is already this template's (it came from this plugin), keep its content as is. Otherwise it is the user's own layout, so ask **one** question: **Convert to the bundled template** (the career-ops style default, or the classic navy layout. The content moves over, the original look is not kept) / **Keep my own layout** (the agent adapts the file so the tailoring engine can work with it, Step 4b). Never convert a custom layout without asking.
 - `.md`/`.txt`: use as is.
 
 Multiple sources (an old resume plus a LinkedIn export) are welcome: the master should hold the union.
@@ -93,7 +94,7 @@ If more issues remain after the answers, ask another batch the same way. Then po
 For **Keep my own layout**, skip to Step 4b. Otherwise edit `workspace/master-resume.tex` (the template copy):
 
 - **Preamble untouched.** Everything above `\begin{document}` stays byte-for-byte. The checker compares every tailored resume's preamble against it. Delete the `PLACEHOLDER CONTENT` comment block.
-- **Header:** name, phone, email, LinkedIn, GitHub in the template's `\href` + `\fa...` pattern. Drop an icon's `\href` if the user has no such link. Never invent one.
+- **Header:** career-ops template: `\resumeHeader{Name}{Headline}{...}` with contact items as plain `\href` links separated by `\contactsep`, and a `\resumeSummary` the user's facts support (2-3 sentences, their own numbers only). Classic template: name, phone, email, LinkedIn, GitHub in the `\href` + `\fa...` pattern. Drop a link the user doesn't have. Never invent one.
 - **Section titles:** the standard ones that ATS parsers and the checker look for: `Education`, `Experience`, `Projects`, and plain names for the rest (`Certifications`, `Licenses`, `Publications`, `Awards`). A source's "Professional Experience" or "Work History" becomes `Experience`. Title the skills section for the field (`Skills`, `Technical Skills`, `Clinical Skills`).
 - **Education, Experience:** one `\resumeSubheading{Org}{Dates}{Title or degree}{Location}` per role, reverse-chronological (newest end date first). A promotion at the same employer is a second entry with the same organization name. Dates as `Mon. YYYY -- Mon. YYYY` or `-- Present` (e.g. `Jun. 2024 -- Present`), the format the checker parses.
 - **Punctuation that can't ship:** every tailored resume copies master's headings and entry lines, and Hard Constraints 5 and 6 ban em dashes, semicolons, and prose colons. Write date ranges with `--`, turn em dashes and semicolons into commas or periods, and put a label's colon inside `\textbf{...:}` like the template's `Relevant Coursework:` label (`\textbf{GPA:} 3.8`, never `GPA: 3.8`).
@@ -106,7 +107,7 @@ For **Keep my own layout**, skip to Step 4b. Otherwise edit `workspace/master-re
 
 ## Step 4b: Adapt the user's own layout
 
-The engine scripts are shared, read-only plugin code and are never edited. They don't depend on Jake's look, only on a fixed set of commands in the body and on every tailored preamble matching the master's. So the user's file is restructured to speak that interface, while its preamble and look stay theirs.
+The engine scripts are shared, read-only plugin code and are never edited. They don't depend on either bundled look, only on a fixed set of commands in the body and on every tailored preamble matching the master's. So the user's file is restructured to speak that interface, while its preamble and look stay theirs.
 
 1. Run `workspace.sh backup` (if a master exists), then replace `workspace/master-resume.tex` with the user's `.tex`.
 2. **Preamble: keep everything** (packages, fonts, colors, margins, `\titleformat`, their own macros). Add one clearly commented block at the end of it, `% --- resume-tailorer interface ---`, that defines (with `\newcommand`, or `\renewcommand` if the user already has one of these names) every command the engine reads, **rendered with the user's own styling** (copy the spacing, fonts, and alignment from how their file currently formats an entry):

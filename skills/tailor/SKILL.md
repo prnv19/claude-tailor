@@ -120,7 +120,7 @@ If a Gate 1 or Gate 2 answer materially changes the proposal, re-post the affect
 - **Projects** are the main selection lever: keep the most relevant, cut the rest when space is tight.
 - **Education**: keep coursework only if it strengthens fit. Drop it on senior JDs.
 - **Section order** is master's, changed only when the rulebook's section-structure rules and the JD justify it.
-- **Template:** keep the master's preamble, fonts, FontAwesome contact icons, and navy `sectioncolor` exactly. These are deliberate exceptions to the wiki's generic no-icons/no-color ATS advice. Never switch to another template unless the user asks.
+- **Template:** keep the master's preamble and styling exactly (career-ops default: Helvetica, teal/purple accents, gradient rule. Classic: FontAwesome icons, navy `sectioncolor`). On the career-ops template, also write the headline, Professional Summary, and one bold proof span per bullet (Hard Constraint 13). These are deliberate exceptions to the wiki's generic no-icons/no-color ATS advice. Never switch to another template unless the user asks.
 - **Verbs and XYZ** (rulebook §3, `concepts/bullets.md`, `concepts/action-verbs.md`): every bullet opens with a context-fit action verb and follows the XYZ shape, with the candidate's real numbers. The full verb inventories are in `knowledge/raw/verb-and-impact-sheets.md` (technical) and `knowledge/raw/action-verbs-by-skill.md` (everything else), for when the wiki doesn't settle a verb choice.
 
 ## Ask before acting when

@@ -65,7 +65,7 @@ The agent never invents experience or metrics. If the JD asks for something you 
 | Requirement | Why |
 |-------------|-----|
 | **[Claude Code](https://claude.com/claude-code)** | Runs the plugin |
-| **LaTeX (`pdflatex`)** with the template's packages | Builds every PDF. The contact icons use `fontawesome7` when installed, else `fontawesome5` |
+| **LaTeX (`pdflatex`)** with the template's packages | Builds every PDF. The default career-ops template needs `helvet`, `microtype`, `geometry`, `xcolor`, and `tikz`. The classic template's contact icons use `fontawesome7` when installed, else `fontawesome5` |
 | **Python 3** (standard library only) | Runs the mechanical checks and the workspace guard |
 | **`pdftotext`** (poppler), optional | Counts overflow lines and runs the plain-text ATS check. Without it, the agent reads PDFs directly |
 

@@ -21,6 +21,8 @@ The one-page limit is a fixed, measured capacity of the template, not something 
 | Skills category row (`\textbf{Category}{: ...}`) | 1–2 |
 | Each publication | 2–3 |
 
+**Career-ops template (the default, measured 2026-12-03** by compiling a full master on its preamble and counting page-1 lines with `pdftotext -layout`): capacity **~55 rendered lines, plan to ≤ 53**. A full Experience bullet line holds **~150 chars** (projects ~155), so divide by 150, not 114. Line costs that differ from the table above: header block (name + headline + gradient rule + contact) **3**, Professional Summary heading + paragraph **4**, each Education entry **1** (degree and school on one line) plus its coursework bullet **2**, each project **1 heading + description lines + 1 gray tech line**. Read the master's preamble to tell the templates apart: the career-ops one defines `\resumeSummary`.
+
 **How to use it**:
 
 1. During /tailor step 3, sum the planned structure with the table, taking bullet counts from the Hard Constraint 11 caps. Worked example: header 2 + Education with both courseworks 10 + Experience (1 heading + 4 roles × 2 + ~12 bullet-lines from a 3/2/2/1 allocation) 21 + Skills (1 + 5 rows) 6 = **39**, leaving 13 lines for Projects. Spending them: 1 section heading + 3 project headings + ~6 bullet-lines (two projects at 1 bullet, one bumped to 2) = 10, for **49** total, and the ~3 spare lines promote a second project to 2 bullets rather than adding a fourth project. Publications (+8) does not fit, and that trade-off goes in the proposed diff, not in a post-compile scramble.

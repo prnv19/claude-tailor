@@ -24,7 +24,7 @@ SOFTWARE.
 Third-party notices
 --------------------------------------------------------------------------------
 
-engine/templates/master-resume.tex is derived from Jake's Resume
+engine/templates/master-resume-classic.tex is derived from Jake's Resume
 (https://github.com/jakegut/resume), used under the following license:
 
 MIT License

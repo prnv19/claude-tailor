@@ -76,7 +76,7 @@ If another plugin or command already uses one of these names, use the namespaced
 | Tool | Required? | Purpose |
 |------|-----------|---------|
 | [Claude Code](https://claude.com/claude-code) | Yes | Runs the plugin |
-| `pdflatex` (MacTeX, TeX Live, or MiKTeX) | Yes, for PDFs | Compiles resumes and letters. The contact icons use `fontawesome7` when installed and fall back to `fontawesome5` |
+| `pdflatex` (MacTeX, TeX Live, or MiKTeX) | Yes, for PDFs | Compiles resumes and letters. The default career-ops template uses `helvet`, `microtype`, `geometry`, `xcolor`, and `tikz`. The classic template's contact icons use `fontawesome7` when installed and fall back to `fontawesome5` |
 | Python 3 (standard library only) | Yes | `check_resume.py` and the guard hook |
 | `pdftotext` (poppler) | Optional | Overflow line counts and the plain-text ATS check. Without it, the agent reads PDFs directly |
 
@@ -118,7 +118,8 @@ See [`knowledge/wiki/index.md`](./knowledge/wiki/index.md) for the full catalog.
 
 ## Credits and sources
 
-- The LaTeX template's macro layer descends from [Jake's Resume](https://github.com/jakegut/resume) (MIT). The styling and spacing are this project's own.
+- The default template's visual design is adapted from the default CV template of [career-ops](https://github.com/santifer/career-ops) (MIT), recreated in LaTeX.
+- The classic template's macro layer descends from [Jake's Resume](https://github.com/jakegut/resume) (MIT). Its styling and spacing are this project's own.
 - `knowledge/raw/` holds research notes on each source (key claims and short quotes), not copies of the articles. Provenance and any full copies stay local in `knowledge/raw/originals/`, which is gitignored.
 
 ## License

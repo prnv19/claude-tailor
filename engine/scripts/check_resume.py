@@ -38,6 +38,10 @@ if present), using workspace/master-resume.tex as the source of truth:
        by end date, newest first (ties broken by start date, newest first)
    12. Every entry heading (employer, school, role, project) comes from
        master unchanged, so none is invented or edited (Hard Constraint 3)
+   13. Recruiter-scan format (Hard Constraint 13), career-ops masters only
+       (the master defines \\resumeSummary): at most one \\textbf span per
+       Experience/Projects bullet (warn on zero), at most two in the
+       Professional Summary, and every Summary number must exist in master
 
   Sections are found by kind: a heading named "Experience" or containing
   it ("Professional Experience"), and likewise for Education, Projects,
@@ -662,6 +666,46 @@ def spilled_lines(pdf: Path):
     return sum(1 for line in out.splitlines() if line.strip())
 
 
+BOLD_SPAN = re.compile(r"\\textbf\{")
+SUMMARY_NAME = re.compile(r"\b(summary|profile)\b")
+
+
+def check_recruiter_format(rep: Report, fname: str, secs: dict, master_text: str,
+                           master_body: str):
+    """Hard Constraint 13: headline, Professional Summary, one bold proof per bullet.
+
+    Runs only when the master uses the career-ops template (it defines
+    \\resumeSummary), so masters on the classic layout are unaffected.
+    """
+    if "\\resumeSummary" not in master_text:
+        return
+    for kind in ("experience", "projects"):
+        key = kind_key(secs, kind)
+        if not key:
+            continue
+        for content, _pos in resume_items(secs[key]):
+            flat = norm(re.sub(r"\\[a-zA-Z]+\*?", " ", content).replace("{", " ").replace("}", " "))
+            n = len(BOLD_SPAN.findall(content))
+            if n > 1:
+                rep.error(fname, f"{n} bold spans in a {kind} bullet, max 1 "
+                                 f"(Hard Constraint 13): \"{flat[:70]}...\"")
+            elif n == 0:
+                rep.warn(fname, f"no bold proof span in {kind} bullet "
+                                f"(Hard Constraint 13): \"{flat[:60]}...\"")
+    summary_key = next((k for k in secs if SUMMARY_NAME.search(k)), None)
+    if summary_key is None:
+        rep.warn(fname, "no Professional Summary section (Hard Constraint 13)")
+        return
+    summary = secs[summary_key]
+    n = len(BOLD_SPAN.findall(summary))
+    if n > 2:
+        rep.error(fname, f"{n} bold spans in the Summary, max 2 (Hard Constraint 13)")
+    unknown = num_tokens(summary) - num_tokens(master_body)
+    if unknown:
+        rep.error(fname, f"Summary carries number(s) not in master {sorted(unknown)} "
+                         f"(Hard Constraint 3)")
+
+
 def check_pages(rep: Report, fname: str, build_dir: Path, stem: str):
     log = build_dir / f"{stem}.log"
     if not log.exists():
@@ -731,6 +775,9 @@ def check_resume(rep: Report, tex_path: Path, build_dir: Path):
 
     # Hard Constraint 12: bullets composed fresh, not string-edited from master
     check_fresh_drafting(rep, fname, secs, master_secs)
+
+    # Hard Constraint 13: bold proof spans + Summary fidelity (career-ops masters)
+    check_recruiter_format(rep, fname, secs, master_text, master_body)
 
     # Hard Constraint 4: unique openers + no weak openers, Experience/Projects/Awards
     seen = {}

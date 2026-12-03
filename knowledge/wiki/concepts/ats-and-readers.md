@@ -24,7 +24,7 @@ Who reads the resume, in what order, and how the file must be built so each of t
 
 7. **Single column, standard section titles** ("Experience", "Education", "Skills", "Projects"), no symbols or emoji in titles. (Hard Constraint 2)
 8. **No images, photos, text boxes, tables, skill bars, or shaded blocks**, and nothing in page headers or footers. No photo also avoids discrimination issues.
-9. **Template carve-out.** The master's FontAwesome contact icons and navy section color are approved exceptions (schema decision 2026-07-15): never strip them, never add new icons, images, or colors. (Hard Constraint 2)
+9. **Template carve-out.** The master template's styling is an approved exception (schema decision 2026-07-15, extended 2026-12-03 to the career-ops default's teal/purple accents and gradient rule, and the classic layout's FontAwesome icons and navy section color): never strip them, never add new icons, images, or colors. (Hard Constraint 2)
 10. **Fonts**: whatever the master preamble compiles to under `pdflatex`. Never add `fontspec`, system fonts, or decorative typefaces. Body text never below 10pt. (Hard Constraint 1)
 11. **Selectable text.** The preamble's `\input{glyphtounicode}` and `\pdfgentounicode=1` make PDF text extractable. Never remove them. Never build from Photoshop, Canva, or design-tool builders.
 12. **No tricks.** White text, hidden keywords, and similar get flagged and rejected. Modern matching is semantic: relevance beats repetition.

@@ -1,118 +1,148 @@
-\documentclass[letterpaper,11pt]{article}
+%-------------------------------------------------------------
+% resume-tailorer default template: career-ops style
+% Helvetica, teal headline and section headings, purple company/project/school
+% names, gradient header rule, Professional Summary, one-line Education,
+% project description + gray tech line. Visual design adapted from career-ops'
+% default CV template (MIT). The classic navy layout lives in
+% master-resume-classic.tex (workspace.sh init --style classic).
+%
+% The tailoring engine depends only on the body commands below
+% (\resumeHeader, \resumeSummary, \resumeSubheading, \resumeProjectHeading,
+% \resumeItem, the list start/end pairs), never on how they look.
+%-------------------------------------------------------------
+\documentclass[letterpaper,10pt]{article}
 
-\usepackage{latexsym}
-\usepackage[empty]{fullpage}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[letterspace=80]{microtype}
+\usepackage[left=0.45in,right=0.45in,top=0.42in,bottom=0.45in]{geometry}
 \usepackage{titlesec}
-\usepackage{marvosym}
-\usepackage[usenames,dvipsnames]{color}
-\usepackage{verbatim}
+\usepackage{xcolor}
 \usepackage{enumitem}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{bookmarks=false, pdfstartview={}}
-\usepackage{fancyhdr}
-\usepackage[english]{babel}
-\usepackage{tabularx}
-% Contact icons: Font Awesome 7 where installed (TeX Live 2025 and later),
-% otherwise Font Awesome 5, which every TeX Live since 2018 ships.
-\IfFileExists{fontawesome7.sty}{\usepackage{fontawesome7}}{\usepackage{fontawesome5}}
-\usepackage{multicol}
-\setlength{\multicolsep}{-3.0pt}
-\setlength{\columnsep}{-1pt}
+\usepackage{tikz}
 \input{glyphtounicode}
-
-
-%----------FONT OPTIONS----------
-% sans-serif
-% \usepackage[sfdefault]{FiraSans}
-% \usepackage[sfdefault]{roboto}
-% \usepackage[sfdefault]{noto-sans}
-% \usepackage[default]{sourcesanspro}
-
-% serif
-% \usepackage{CormorantGaramond}
-% \usepackage{charter}
-
-
-\pagestyle{fancy}
-\fancyhf{} % clear all header and footer fields
-\fancyfoot{}
-\renewcommand{\headrulewidth}{0pt}
-\renewcommand{\footrulewidth}{0pt}
-
-% Adjust margins
-\addtolength{\oddsidemargin}{-0.6in}
-\addtolength{\evensidemargin}{-0.5in}
-\addtolength{\textwidth}{1.19in}
-\addtolength{\topmargin}{-.7in}
-\addtolength{\textheight}{1.4in}
-
+\pdfgentounicode=1
+\pagestyle{empty}
 \urlstyle{same}
-
-\raggedbottom
 \raggedright
+\raggedbottom
+\setlength{\parindent}{0pt}
 \setlength{\tabcolsep}{0in}
 
-% Sections formatting
-\definecolor{sectioncolor}{RGB}{0,51,102}
-\titleformat{\section}{\scshape\raggedright\large\bfseries\color{sectioncolor}}{}{0em}{}[\color{sectioncolor}\titlerule]
-%\titleformat{\section}{\scshape\raggedright\large\bfseries}{}{0em}{}[\color{black}\titlerule]
-\titlespacing{\section}{0pt}{6pt}{10pt}
+% ---- palette (career-ops :root) ----
+\definecolor{accent}{RGB}{21,128,142}      % hsl(187,74%,32%) headline, section headings
+\definecolor{secondary}{RGB}{115,34,195}   % hsl(270,70%,45%) company, project, school
+\definecolor{ink}{HTML}{1A1A2E}            % name
+\definecolor{bodytext}{HTML}{333333}       % bullets, role, degree
+\definecolor{summarytext}{HTML}{2F2F2F}
+\definecolor{projtext}{HTML}{444444}
+\definecolor{muted}{HTML}{777777}          % dates
+\definecolor{contact}{HTML}{555555}
+\definecolor{techgray}{HTML}{888888}
+\definecolor{rulegray}{HTML}{E2E2E2}
+\definecolor{sepgray}{HTML}{CCCCCC}
+\colorlet{sectioncolor}{accent}            % master compatibility
 
-% Ensure that generate pdf is machine readable/ATS parsable
-\pdfgentounicode=1
+% ---- type scale (measured from career-ops PDF) ----
+\newcommand{\fsName}{\fontsize{18.5}{20}\selectfont}
+\newcommand{\fsTitle}{\fontsize{10}{12}\selectfont}
+\newcommand{\fsContact}{\fontsize{7.5}{9}\selectfont}
+\newcommand{\fsSection}{\fontsize{8.85}{10.5}\selectfont}
+\newcommand{\fsSummary}{\fontsize{8.25}{11.8}\selectfont}
+\newcommand{\fsCompany}{\fontsize{9.6}{11.5}\selectfont}
+\newcommand{\fsRole}{\fontsize{8.5}{10.5}\selectfont}
+\newcommand{\fsBullet}{\fontsize{8}{11.4}\selectfont}
+\newcommand{\fsDate}{\fontsize{7.9}{9.5}\selectfont}
+\newcommand{\fsProject}{\fontsize{8.85}{10.5}\selectfont}
+\newcommand{\fsProjDesc}{\fontsize{7.9}{11}\selectfont}
+\newcommand{\fsTech}{\fontsize{7.15}{9}\selectfont}
+\newcommand{\fsSkills}{\fontsize{8}{11}\selectfont}
+\AtBeginDocument{\fsBullet\color{bodytext}}
 
-%-------------------------
-% Centralized vertical rhythm (no \vspace hacks needed anywhere below)
-% Level 1 = each job/school/project entry inside \resumeSubHeadingListStart
-% Level 2 = the bullet points inside \resumeItemListStart
-\setlist[itemize,1]{topsep=0pt, partopsep=0pt, parsep=0pt, itemsep=3pt, leftmargin=0.15in, label={}}
-\setlist[itemize,2]{topsep=0pt, partopsep=0pt, parsep=0pt, itemsep=2pt, leftmargin=*}
+% ---- section-aware behaviour (Education one-liners, Skills labels) ----
+\newif\ifeduline \newif\ifskillsec \newif\ifinproject
+\makeatletter
+\newcommand{\sectionhook}[1]{%
+  \def\cops@t{#1}\def\cops@edu{Education}%
+  \def\cops@sk{Technical Skills}\def\cops@skb{Skills}%
+  \ifx\cops@t\cops@edu\global\edulinetrue\else\global\edulinefalse\fi
+  \global\skillsecfalse
+  \ifx\cops@t\cops@sk\global\skillsectrue\fi
+  \ifx\cops@t\cops@skb\global\skillsectrue\fi
+  \global\inprojectfalse
+  \textls[60]{\MakeUppercase{#1}}}
+\makeatother
 
-%-------------------------
-% Custom commands
-\newcommand{\resumeItem}[1]{
-  \item\small{#1}
-}
+% ---- section headings: uppercase, letter-spaced, teal, light-gray rule ----
+\titleformat{\section}
+  {\fsSection\bfseries\color{accent}}
+  {}{0em}
+  {\sectionhook}
+  [\vspace{1.5pt}{\color{rulegray}\titlerule[1.1pt]}]
+\titlespacing*{\section}{0pt}{7pt}{5pt}
 
-\newcommand{\classesList}[4]{
-    \item\small{#1 #2 #3 #4}
-}
+% Skills rows: master writes "\textbf{Category} {: items}", drop that space
+\let\origtextbf\textbf
+\renewcommand{\textbf}[1]{\origtextbf{#1}\ifskillsec\expandafter\ignorespaces\fi}
 
-\newcommand{\resumeSubheading}[4]{
-  \vspace{-10pt}\item
-    \begin{tabular*}{1.0\textwidth}[t]{l@{\extracolsep{\fill}}r}
-      \textbf{#1} & \textbf{\small #2} \\
-      \textit{\small#3} & \textit{\small #4} \\
-    \end{tabular*}
-}
+% ---- header ----
+\newcommand{\gradientrule}{%
+  \tikz{\shade[left color=accent, right color=secondary] (0,0) rectangle (\linewidth,1.5pt);}}
+\newcommand{\contactsep}{\hspace{6.5pt}{\color{sepgray}|}\hspace{6.5pt}}
+% \resumeHeader{Name}{Headline}{contact items separated by \contactsep}
+\newcommand{\resumeHeader}[3]{%
+  {\fsName\bfseries\color{ink}#1\par}\vspace{4pt}
+  {\fsTitle\bfseries\color{accent}\textls[80]{\MakeUppercase{#2}}\par}\vspace{3pt}
+  \noindent\gradientrule\par\vspace{5pt}
+  {\fsContact\color{contact}#3\par}\vspace{-2pt}}
 
-\newcommand{\resumeSubSubheading}[2]{
-    \item
-    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
-      \textit{\small#1} & \textit{\small #2} \\
-    \end{tabular*}
-}
-
-\newcommand{\resumeProjectHeading}[2]{
-    \vspace{-10pt}\item
-    \begin{tabular*}{1.001\textwidth}{l@{\extracolsep{\fill}}r}
-      \small#1 & \textbf{\small #2}\\
-    \end{tabular*}
-}
-
+% ---- entries (same names/args as Master_Resume.tex) ----
+% Experience: #1 company, #2 dates, #3 title, #4 location (hidden, as in career-ops)
+% Education:  one line "Degree  School" with dates right
+\newcommand{\resumeSubheading}[4]{%
+  \global\inprojectfalse
+  \item
+  \ifeduline
+    {\fsRole\bfseries\color{bodytext}#3}\ {\fsRole\color{secondary}#1}\hfill{\fsDate\color{muted}#2}\par
+  \else
+    {\fsCompany\bfseries\color{secondary}#1}\hfill{\fsDate\color{muted}#2}\par\vspace{1.5pt}
+    {\fsRole\bfseries\color{bodytext}#3}\par
+  \fi}
+% Projects: "\textbf{Name} $|$ \emph{tech}" -> purple name, description, gray tech line
+\makeatletter
+\def\cops@splitproj#1$|$#2\cops@end{\gdef\cops@projname{#1}\gdef\cops@projtech{#2}}
+\newcommand{\resumeProjectHeading}[2]{%
+  \global\inprojecttrue
+  \cops@splitproj#1$|$\cops@end
+  \item
+  {\fsProject\bfseries\color{secondary}\let\textbf\@firstofone\cops@projname}%
+  \hfill{\fsDate\color{muted}#2}\par}
+\newcommand{\cops@techline}{%
+  \begingroup\def\cops@tmp{$|$}%
+  \expandafter\cops@striptech\cops@projtech\cops@end\endgroup}
+\def\cops@striptech#1$|$#2\cops@end{{\fsTech\color{techgray}\let\emph\@firstofone#1\par}}
+\makeatother
+\newcommand{\resumeItem}[1]{%
+  \ifinproject\item{\fsProjDesc\color{projtext}#1}\else\item{\fsBullet\color{bodytext}#1}\fi}
 \newcommand{\resumeSubItem}[1]{\resumeItem{#1}}
-
-\renewcommand\labelitemi{\textbullet}
-\renewcommand\labelitemii{\textbullet}
-
-\newcommand{\resumeSubHeadingListStart}{\begin{itemize}}
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0pt, label={}, itemsep=4.5pt, topsep=0pt, parsep=0pt]}
 \newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
-\newcommand{\resumeItemListStart}{\begin{itemize}}
-\newcommand{\resumeItemListEnd}{\end{itemize}}
+\makeatletter
+\newcommand{\resumeItemListStart}{%
+  \ifinproject
+    \begin{itemize}[leftmargin=0pt, label={}, itemsep=0pt, parsep=0pt, topsep=1pt]
+  \else
+    \begin{itemize}[leftmargin=13.5pt, label={\color{bodytext}\tiny\textbullet}, itemsep=0.6pt, parsep=0pt, topsep=1.5pt]
+  \fi}
+\newcommand{\resumeItemListEnd}{%
+  \end{itemize}%
+  \ifinproject\vspace{0.5pt}\cops@techline\fi}
+\makeatother
 
-%-------------------------------------------
-%%%%%%  RESUME STARTS HERE  %%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
+% ---- summary ----
+\newcommand{\resumeSummary}[1]{{\fsSummary\color{summarytext}#1\par}}
 
 \begin{document}
 
@@ -123,13 +153,21 @@
 % and each tailored resume picks from it. Every name, number, and link
 % below is fictional.
 
-\begin{center}
-    {\LARGE \scshape \color{sectioncolor} Your Name} \\ \vspace{1pt}
-    \small \href{tel:+15555550100}{\raisebox{-0.1\height}\faPhone\ \underline{555-555-0100}} ~ \href{mailto:you@example.com}{\raisebox{-0.2\height}\faEnvelope\  \underline{you@example.com}} ~
-    \href{https://www.linkedin.com/in/your-handle/}{\raisebox{-0.2\height}\faLinkedin\ \underline{linkedin.com/in/your-handle}}  ~
-    \href{https://github.com/your-handle}{\raisebox{-0.2\height}\faGithub\ \underline{github.com/your-handle}}
-\end{center}
-\vspace{-8pt}
+%-----------HEADER-----------
+% \resumeHeader{Name}{Headline}{contact items separated by \contactsep}.
+% The headline is the target job title, set per JD (60 characters max).
+% Drop a contact item you don't have. Never invent one.
+\resumeHeader{Your Name}{Data Scientist}{%
+\href{tel:+15555550100}{555-555-0100}\contactsep
+\href{mailto:you@example.com}{you@example.com}\contactsep
+\href{https://www.linkedin.com/in/your-handle/}{linkedin.com/in/your-handle}\contactsep
+\href{https://github.com/your-handle}{github.com/your-handle}}
+
+%-----------SUMMARY-----------
+% 2-3 factual sentences, rewritten per JD from this master's own figures,
+% with at most 2 \textbf proof spans (Hard Constraint 13).
+\section{Professional Summary}
+\resumeSummary{Data Scientist with an M.S. in Computer Science who builds production ML end to end, from SQL pipelines to deployed forecasting services. Built a churn-risk model that lifted retention-campaign conversion by \textbf{12\%} and cut p95 inference latency from \textbf{220ms to 45ms}.}
 
 
 %-----------EDUCATION-----------
@@ -154,7 +192,7 @@
 % Entries stay reverse-chronological. Internship/co-op/trainee titles get
 % exactly 1 bullet in a tailored resume, other roles 2-3 (Hard Constraint 11).
 % The master itself may hold more bullets per role than any tailor will use.
-\section{Experience}
+\section{Work Experience}
   \resumeSubHeadingListStart
 
     \resumeSubheading
@@ -202,12 +240,12 @@
 %
 %-----------PROGRAMMING SKILLS-----------
 \section{Technical Skills}
- \begin{itemize}[leftmargin=0.15in, label={}]
-\small{\item{
-     \textbf{Languages} {: Python, SQL, R, Java, Bash} \\
-     \textbf{ML \& Data Science} {: PyTorch, scikit-learn, XGBoost, Hugging Face Transformers, Pandas, NumPy} \\
-     \textbf{Data \& MLOps} {: Airflow, dbt, Kafka, Docker, MLflow, AWS (S3, SageMaker), PostgreSQL} \\
-     \textbf{Tools} {: Git, Linux, Tableau, Streamlit, FastAPI} \\
+ \begin{itemize}[leftmargin=0pt, label={}]
+{\fsSkills\item{
+     \textbf{Languages} {: Python, SQL, R, Java, Bash} \\[4pt]
+     \textbf{ML \& Data Science} {: PyTorch, scikit-learn, XGBoost, Hugging Face Transformers, Pandas, NumPy} \\[4pt]
+     \textbf{Data \& MLOps} {: Airflow, dbt, Kafka, Docker, MLflow, AWS (S3, SageMaker), PostgreSQL} \\[4pt]
+     \textbf{Tools} {: Git, Linux, Tableau, Streamlit, FastAPI} \\[4pt]
     }}
  \end{itemize}
 
@@ -215,9 +253,9 @@
 %-----------Publications-----------
 % Optional section. Delete it if you have no publications.
 \section{Publications}
- \begin{itemize}[leftmargin=0.15in, label={}]
-    \small{
-    \item \textit{Co-authored \textbf{"An Example Paper Title on Demand Forecasting,"} Example Workshop on Applied Machine Learning (EWAML 2023), Example Press, pp. 1-10.}
+ \begin{itemize}[leftmargin=0pt, label={}]
+    {\fsBullet
+    \item {Co-authored \textbf{"An Example Paper Title on Demand Forecasting,"} Example Workshop on Applied Machine Learning (EWAML 2023), Example Press, pp. 1-10.}
     }
      \end{itemize}
 

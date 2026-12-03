@@ -22,6 +22,6 @@ Every script takes an optional `-C <project-dir>` first, like `git -C`: the fold
 
 ## Template
 
-`templates/master-resume.tex` is the LaTeX template: the custom preamble and macros, filled with fictional placeholder content. `/setup` copies it to `workspace/master-resume.tex` and replaces the content. The preamble must stay byte-compatible, because the checker compares every tailored preamble against the master's. Contact icons use Font Awesome 7 where it's installed and fall back to Font Awesome 5.
+`templates/master-resume.tex` is the default career-ops-style LaTeX template (`templates/master-resume-classic.tex` is the classic navy one, via `workspace.sh init --style classic`): the custom preamble and macros, filled with fictional placeholder content. `/setup` copies it to `workspace/master-resume.tex` and replaces the content. The preamble must stay byte-compatible, because the checker compares every tailored preamble against the master's. Contact icons use Font Awesome 7 where it's installed and fall back to Font Awesome 5.
 
 The checker's thresholds (bullet caps, the fresh-drafting similarity limits) are constants at the top of `check_resume.py`, mirroring Hard Constraints 11-12.

@@ -6,8 +6,11 @@
 #   status          Print one key=value line per check (toolchain + workspace
 #                   state) plus the files waiting in workspace/inbox/. Always
 #                   exits 0, so skills can inject it as context.
-#   init            Create workspace/{inbox,applications,build}/ and copy the template in
+#   init [--style career-ops|classic]
+#                   Create workspace/{inbox,applications,build}/ and copy the template in
 #                   as workspace/master-resume.tex. Never overwrites a master.
+#                   career-ops (default): Helvetica, teal/purple, Professional
+#                   Summary. classic: the navy Computer Modern layout.
 #   backup          Copy the master to workspace/master-resume.backup-<date>.tex,
 #                   never overwriting an earlier backup.
 #   compile-master  Compile workspace/master-resume.tex into
@@ -41,7 +44,8 @@ set -u
 
 SCRIPTS="$(cd "$(dirname "$0")" && pwd)"
 TEMPLATE="$SCRIPTS/../templates/master-resume.tex"
-USAGE="Usage: engine/scripts/workspace.sh [-C <project-dir>] status|init|backup|compile-master|approve-master|intake <file>|done <file>"
+TEMPLATE_CLASSIC="$SCRIPTS/../templates/master-resume-classic.tex"
+USAGE="Usage: engine/scripts/workspace.sh [-C <project-dir>] status|init [--style career-ops|classic]|backup|compile-master|approve-master|intake <file>|done <file>"
 
 PROJECT="${CLAUDE_PROJECT_DIR:-$PWD}"
 if [ "${1:-}" = "-C" ]; then
@@ -53,13 +57,17 @@ WORKSPACE="$PROJECT/workspace"
 MASTER="$WORKSPACE/master-resume.tex"
 INBOX="$WORKSPACE/inbox"
 
-# file:package for everything the template's preamble loads (package = the
+# file:package for everything either template's preamble loads (package = the
 # TeX Live name to install). The icon font is checked separately, because the
-# template takes fontawesome7 when present and falls back to fontawesome5.
+# classic template takes fontawesome7 when present and falls back to
+# fontawesome5. The career-ops default needs helvet, microtype, geometry,
+# xcolor, and tikz (pgf) on top of the shared set.
 LATEX_NEEDS="latexsym.sty:latex fullpage.sty:preprint titlesec.sty:titlesec
 marvosym.sty:marvosym color.sty:graphics verbatim.sty:tools enumitem.sty:enumitem
 hyperref.sty:hyperref fancyhdr.sty:fancyhdr babel.sty:babel english.ldf:babel-english
-tabularx.sty:tools multicol.sty:tools glyphtounicode.tex:pdftex"
+tabularx.sty:tools multicol.sty:tools glyphtounicode.tex:pdftex
+helvet.sty:psnfss microtype.sty:microtype geometry.sty:geometry xcolor.sty:xcolor
+tikz.sty:pgf"
 
 find_pdflatex() {
   # MacTeX installs to /Library/TeX/texbin, which non-login shells miss.
@@ -160,6 +168,15 @@ status() {
 }
 
 init() {
+  local template="$TEMPLATE" style="career-ops"
+  if [ "${1:-}" = "--style" ]; then
+    style="${2:-}"
+    case "$style" in
+      career-ops) template="$TEMPLATE" ;;
+      classic) template="$TEMPLATE_CLASSIC" ;;
+      *) echo "Unknown style: '$style' (use career-ops or classic)" >&2; exit 2 ;;
+    esac
+  fi
   if [ ! -d "$PROJECT" ]; then
     echo "No such folder: $PROJECT" >&2
     exit 1
@@ -168,8 +185,8 @@ init() {
   if [ -f "$MASTER" ]; then
     echo "kept: $MASTER (already exists, not overwritten)"
   else
-    cp "$TEMPLATE" "$MASTER"
-    echo "created: $MASTER (copy of the template, placeholder content)"
+    cp "$template" "$MASTER"
+    echo "created: $MASTER (copy of the $style template, placeholder content)"
   fi
 }
 
@@ -263,7 +280,7 @@ done_file() {
 
 case "${1:-}" in
   status) status ;;
-  init) init ;;
+  init) init "${2:-}" "${3:-}" ;;
   backup) backup ;;
   compile-master) compile_master ;;
   approve-master) approve_master ;;
