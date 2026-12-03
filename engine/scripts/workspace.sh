@@ -114,6 +114,8 @@ status() {
   fi
   # Optional: overflow line counts and the plain-text check read PDFs with it.
   if command -v pdftotext >/dev/null 2>&1; then echo "pdftotext=ok"; else echo "pdftotext=MISSING"; fi
+  # Optional: /tailor <jd-link> renders JavaScript job pages with it from a terminal.
+  if python3 -c "import playwright" >/dev/null 2>&1; then echo "playwright=ok"; else echo "playwright=MISSING"; fi
   if [ ! -f "$MASTER" ]; then
     echo "master=MISSING"
   elif grep -qE 'PLACEHOLDER CONTENT|you@example\.com|555-555-0100' "$MASTER"; then

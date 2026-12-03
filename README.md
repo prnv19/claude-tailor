@@ -29,7 +29,7 @@ It works for any field. Tailoring selects the most relevant content from your ow
    /setup ~/Documents/my-resume.pdf
    ```
 
-4. **Tailor:** run `/tailor` and paste the job description, or `/tailor file: <path>` if you saved it in a file. It asks for anything missing (the JD, the company, or the role). Review the diff and answer the three choice gates (clarifiers, gaps, proceed). Nothing is written until you pick **Proceed to tailor**.
+4. **Tailor:** run `/tailor <jd-link>` with the job posting's URL. In the Claude desktop app it reads the page with the built-in browser; from a terminal it uses the job board's public API or Playwright (and offers to install Playwright when a page needs it). You can also paste the JD after `/tailor`, or use `/tailor file: <path>`. It asks for anything missing (the JD, the company, or the role). Review the diff and answer the three choice gates (clarifiers, gaps, proceed). Nothing is written until you pick **Proceed to tailor**.
 5. **Get the PDF** at `workspace/applications/<Company>/<Role>/resume.pdf`. Optionally run `/cover` for a matching letter.
 
 Your data never lives in the plugin. It goes in a `workspace/` folder inside whatever directory you run Claude Code from:
@@ -50,7 +50,7 @@ Your data never lives in the plugin. It goes in a `workspace/` folder inside wha
 | Command | What it does |
 |---------|--------------|
 | `/setup [resume file]` | Checks the toolchain, creates `workspace/`, imports your resume (PDF/DOCX/.tex/text) into the master, compiles it |
-| `/tailor <JD>` or `/tailor file: <path>` | Takes the pasted JD (or the file you name), derives Company/Role from the JD (asks if missing) → selects from master → diff → choice gates → writes files → compile + check |
+| `/tailor <jd-link>`, `/tailor <JD>`, or `/tailor file: <path>` | Fetches the posting from its link (built-in browser in the desktop app, `fetch_jd.py` in a terminal), or takes the pasted JD or the file you name, derives Company/Role from the JD (asks if missing) → selects from master → diff → choice gates → writes files → compile + check |
 | `/cover [Company] [role-slug]` | Cover letter for an existing tailored application (on request only) |
 
 If another plugin or command already uses one of these names, use the namespaced form, e.g. `/resume-tailorer:tailor`.
@@ -78,6 +78,7 @@ If another plugin or command already uses one of these names, use the namespaced
 | [Claude Code](https://claude.com/claude-code) | Yes | Runs the plugin |
 | `pdflatex` (MacTeX, TeX Live, or MiKTeX) | Yes, for PDFs | Compiles resumes and letters. The default career-ops template uses `helvet`, `microtype`, `geometry`, `xcolor`, and `tikz`. The classic template's contact icons use `fontawesome7` when installed and fall back to `fontawesome5` |
 | Python 3 (standard library only) | Yes | `check_resume.py` and the guard hook |
+| Playwright for Python | Optional | Lets `/tailor <jd-link>` read JavaScript-rendered job pages from a terminal (`python3 -m pip install playwright && python3 -m playwright install chromium`). The Claude desktop app's built-in browser does this without it, and Greenhouse, Lever, Ashby, and Workday links are read through their public APIs either way |
 | `pdftotext` (poppler) | Optional | Overflow line counts and the plain-text ATS check. Without it, the agent reads PDFs directly |
 
 Tested on macOS. The engine scripts are bash, so on Windows Claude Code needs Git Bash (untested).

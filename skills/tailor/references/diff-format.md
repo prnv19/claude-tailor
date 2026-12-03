@@ -4,7 +4,7 @@ Write `resume-diff.md` once, at /tailor step 7, after the final compile passes. 
 
 ```
 ## Tailored for <Company>, <Role>
-JD source: jd.md (saved verbatim in this folder)
+JD source: <posting URL> via <fetch method>, saved verbatim as jd.md in this folder
 
 ### Keyword map (JD → resume evidence)
 - Salesforce → Experience > Acme bullet 2 (kept, promoted to first)

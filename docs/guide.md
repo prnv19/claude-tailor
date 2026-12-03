@@ -48,7 +48,7 @@ The plugin (rules, wiki, engine) is installed once. Your data lives in a `worksp
 
 **A typical `/tailor`:**
 
-1. You run `/tailor` and paste the JD (or point it at a file with `file: <path>`).
+1. You run `/tailor <jd-link>` (or paste the JD, or point it at a file with `file: <path>`).
 2. The agent reads the Hard Constraints and the rulebook, then works out the company and role from the JD.
 3. It scores everything in your **master** against the JD's requirements, selects the most relevant experiences, projects, and bullets, and shows a **diff proposal**. No files are written yet. This works the same for any field.
 4. It runs **three choice gates**, and you answer by picking options, never by typing.
@@ -67,9 +67,12 @@ The agent never invents experience or metrics. If the JD asks for something you 
 | **[Claude Code](https://claude.com/claude-code)** | Runs the plugin |
 | **LaTeX (`pdflatex`)** with the template's packages | Builds every PDF. The default career-ops template needs `helvet`, `microtype`, `geometry`, `xcolor`, and `tikz`. The classic template's contact icons use `fontawesome7` when installed, else `fontawesome5` |
 | **Python 3** (standard library only) | Runs the mechanical checks and the workspace guard |
+| **Playwright** (Python), optional | Lets `/tailor <jd-link>` read JavaScript-rendered job pages from a terminal. Not needed in the Claude desktop app, or for Greenhouse, Lever, Ashby, and Workday links |
 | **`pdftotext`** (poppler), optional | Counts overflow lines and runs the plain-text ATS check. Without it, the agent reads PDFs directly |
 
 **Install LaTeX.** macOS: `brew install --cask mactex-no-gui` (BasicTeX works too, after `sudo tlmgr install` of the packages `/setup` names). Ubuntu/Debian: `sudo apt-get install texlive-latex-extra texlive-fonts-recommended texlive-fonts-extra texlive-lang-english`. Windows: [MiKTeX](https://miktex.org/), with Claude Code running on Git Bash (the engine scripts are bash). `/setup` checks every file the template's preamble loads and gives the exact install command for anything missing.
+
+**Install Playwright** (optional): `python3 -m pip install playwright`, then `python3 -m playwright install chromium`.
 
 **Install `pdftotext`** (optional): `brew install poppler` on macOS, `sudo apt-get install poppler-utils` on Ubuntu/Debian.
 
@@ -126,9 +129,10 @@ Save your resume (PDF, DOCX, `.tex`, `.md`, or `.txt`) in the folder you run Cla
 
 ## 5. /tailor: tailoring for a job
 
-Paste the **full** posting (responsibilities, requirements, nice-to-haves) after the command, or run `/tailor` alone and paste it when asked. If it's saved in a file, use `/tailor file: <path>` instead (PDF, DOCX, `.md`, or `.txt`). A file in your folder is moved into `workspace/inbox/`, and a file elsewhere is read where it is, so approve the read if Claude Code asks. It only uses a file you name and never fetches URLs. The JD is saved as the application's `jd.md`. If the company or role isn't in the JD, it asks you. After the clarifiers and gap questions, it shows the company, role, output folder, and planned changes, and asks you to confirm before writing anything.
+Give the posting's **link** after the command. In the Claude desktop app the agent opens it in the built-in browser (sign in there first if the site needs it, LinkedIn for example). From a terminal it runs `engine/scripts/fetch_jd.py`, which reads Greenhouse, Lever, Ashby, and Workday postings through their public APIs, then the page's JobPosting data, then renders the page with Playwright. If Playwright is needed and missing, it shows the install commands and offers to take a pasted JD instead. A closed posting is reported, not tailored. You can also paste the **full** posting (responsibilities, requirements, nice-to-haves) after the command, or run `/tailor` alone and give the link or text when asked. If it's saved in a file, use `/tailor file: <path>` instead (PDF, DOCX, `.md`, or `.txt`). A file in your folder is moved into `workspace/inbox/`, and a file elsewhere is read where it is, so approve the read if Claude Code asks. It only uses a file you name. The JD is saved as the application's `jd.md`, with its source URL and the date fetched, since postings get taken down. If the company or role isn't in the JD, it asks you. After the clarifiers and gap questions, it shows the company, role, output folder, and planned changes, and asks you to confirm before writing anything.
 
 ```
+/tailor https://job-boards.greenhouse.io/acme/jobs/1234567
 /tailor <paste the full job description>
 /tailor file: ~/Downloads/acme-jd.pdf
 ```
