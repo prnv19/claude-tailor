@@ -6,8 +6,8 @@ This repo is a Claude Code plugin (`resume-tailorer`). Users install it and run 
 
 | Command | Skill | What it does |
 |---|---|---|
-| `/setup` | `skills/setup/SKILL.md` | Toolchain check, creates `workspace/`, imports the user's existing resume into `workspace/master-resume.tex` |
-| `/tailor <JD>` | `skills/tailor/SKILL.md` | JD → Company/Role slugs → diff → choice gates → tailored `resume.pdf` |
+| `/setup` | `skills/setup/SKILL.md` | Toolchain check, creates `workspace/`, imports the user's existing resume into `workspace/master-resume.tex`, asks the work-authorization questions for `workspace/profile.md` |
+| `/tailor <JD>` | `skills/tailor/SKILL.md` | JD → Company/Role slugs → fit score → diff → choice gates → tailored `resume.pdf` |
 | `/cover` | `skills/cover/SKILL.md` | Cover letter for an existing tailored application |
 
 To tailor in this repo, use `/tailor` like any user (load the plugin with `claude --plugin-dir .`).

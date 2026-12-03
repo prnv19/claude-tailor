@@ -39,7 +39,7 @@ If `python3`, `pdflatex`, or `latex-packages` is missing, give the exact install
 
 ## Step 2: Workspace and git safety
 
-1. If `master=ok` already exists, ask before touching it: **Keep my master** (stop here, report it is ready) / **Re-import from a new resume** (the current master is backed up first) / **Just recompile it** (jump to Step 5).
+1. If `master=ok` already exists, ask before touching it: **Keep my master** (stop here, report it is ready, after Step 6.5 if `profile=MISSING`) / **Re-import from a new resume** (the current master is backed up first) / **Just recompile it** (jump to Step 5) / **Update work authorization** (jump to Step 6.5, then stop).
    - Re-import: first run `workspace.sh backup`, which copies it to `workspace/master-resume.backup-<date>.tex`. Never overwrite a master without that backup.
 2. **Pick the style** (only when no master exists yet), as one choice question: **Career-ops style (Recommended)** (Helvetica, teal and purple accents, headline and Professional Summary, one bold result per bullet) / **Classic** (navy Computer Modern, contact icons, no summary). Then run `workspace.sh init` for career-ops or `workspace.sh init --style classic`.
    `init` creates `workspace/inbox/`, `workspace/applications/`, and `workspace/build/`, and copies the template in only when no master exists.
@@ -141,9 +141,34 @@ On **Looks right, done**, run `workspace.sh approve-master`. It moves the review
 
 Corrections go through the same truthfulness rule: only what the user states.
 
+## Step 6.5: Work authorization (blockers for the fit score)
+
+Every `/tailor` opens with a fit score (`knowledge/wiki/concepts/fit-scoring.md`), and its Blockers check needs two facts only the user knows. Ask them in **one** `AskUserQuestion` call, then write `workspace/profile.md`. Run this step whenever `profile=MISSING`, and on **Update work authorization**.
+
+1. **"Do you need an employer to sponsor a work visa for the jobs you're applying to?"** (header `Sponsorship`): **Yes, I need sponsorship** (a posting that says it won't sponsor becomes a Hard blocker) / **No, I'm authorized** (sponsorship wording is ignored) / **Depends on the country** (sponsorship wording is noted as Soft, never a blocker).
+2. **"Can you hold a security clearance?"** (header `Clearance`): **I hold one now** (clearance requirements are fine) / **I'm eligible to get one** (a required clearance is fine, an active one required on day one is noted as Soft) / **Not eligible** (a required clearance becomes a Hard blocker).
+
+Write `workspace/profile.md` from the answers, nothing else:
+
+```
+# Candidate profile (fit-scoring blockers)
+
+needs_visa_sponsorship: yes | no | depends
+security_clearance: holds | eligible | not eligible
+
+## Hard blockers (JD requires it, the candidate can't meet it)
+- <one line per Hard answer, e.g. The employer will not sponsor a work visa, now or in the future>
+
+## Soft (noted, never counted)
+- <one line per Soft answer, or "None">
+```
+
+With **Yes, I need sponsorship** or **Not eligible**, also list "U.S. citizenship or U.S. person status (ITAR/EAR) is required" under Hard blockers, since such postings exclude the user for the same reason. Never ask about visa type, citizenship, or nationality beyond these two questions, and never put the answers in a resume or cover letter.
+
 ## Step 7: Report
 
 Tell the user:
 
 - The master path, and that `workspace/` is gitignored (or isn't), so they should **keep their own backup** of the master outside this folder.
-- Next step: run `/tailor` and paste the job description, or `/tailor file: <path>` if it's saved in a file.
+- That `/tailor` opens with a fit score, and `workspace/profile.md` holds the work-authorization answers it checks (re-run `/setup` and pick **Update work authorization** to change them).
+- Next step: run `/tailor <jd-link>` with the posting's URL, or paste the job description, or `/tailor file: <path>` if it's saved in a file.

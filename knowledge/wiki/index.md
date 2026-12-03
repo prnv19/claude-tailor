@@ -50,6 +50,7 @@ One page per job the tailoring agent does, each with numbered `## Rules for the 
 | [`voice`](./concepts/voice.md) | Junior-editor drafting discipline, sounding human, punctuation | stable |
 | [`ai-bullets`](./concepts/ai-bullets.md) | 5-point audit, system-level evidence, nine AI failure modes | draft |
 | [`cover-letters`](./concepts/cover-letters.md) | `/cover` rules: pain points, hook, template, tense | draft |
+| [`fit-scoring`](./concepts/fit-scoring.md) | Fit score at the start of every tailor: CV match, Role fit (content, not title), Seniority, Blockers from `workspace/profile.md` (read every tailor) | draft |
 
 ---
 

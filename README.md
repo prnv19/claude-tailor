@@ -29,7 +29,7 @@ It works for any field. Tailoring selects the most relevant content from your ow
    /setup ~/Documents/my-resume.pdf
    ```
 
-4. **Tailor:** run `/tailor <jd-link>` with the job posting's URL. In the Claude desktop app it reads the page with the built-in browser; from a terminal it uses the job board's public API or Playwright (and offers to install Playwright when a page needs it). You can also paste the JD after `/tailor`, or use `/tailor file: <path>`. It asks for anything missing (the JD, the company, or the role). Review the diff and answer the three choice gates (clarifiers, gaps, proceed). Nothing is written until you pick **Proceed to tailor**.
+4. **Tailor:** run `/tailor <jd-link>` with the job posting's URL. In the Claude desktop app it reads the page with the built-in browser; from a terminal it uses the job board's public API or Playwright (and offers to install Playwright when a page needs it). You can also paste the JD after `/tailor`, or use `/tailor file: <path>`. It asks for anything missing (the JD, the company, or the role). It opens with a **fit score** (CV match, role fit judged from the job's actual duties rather than its title, seniority, and blockers such as a posting that won't sponsor a visa when you need one), and asks before going further if the fit is weak or a blocker is found. Review the diff and answer the three choice gates (clarifiers, gaps, proceed). Nothing is written until you pick **Proceed to tailor**.
 5. **Get the PDF** at `workspace/applications/<Company>/<Role>/resume.pdf`. Optionally run `/cover` for a matching letter.
 
 Your data never lives in the plugin. It goes in a `workspace/` folder inside whatever directory you run Claude Code from:

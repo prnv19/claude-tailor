@@ -6,6 +6,10 @@ Write `resume-diff.md` once, at /tailor step 7, after the final compile passes. 
 ## Tailored for <Company>, <Role>
 JD source: <posting URL> via <fetch method>, saved verbatim as jd.md in this folder
 
+### Fit score
+Fit score: 3.9 / 5 (Stretch). CV match 4, Role fit 4, Seniority 3, Blockers None
+- <the one-line rationale per dimension from the step 2.2 score card>
+
 ### Keyword map (JD → resume evidence)
 - Salesforce → Experience > Acme bullet 2 (kept, promoted to first)
 - vendor negotiation → Experience > Globex bullet 1 (rewritten)

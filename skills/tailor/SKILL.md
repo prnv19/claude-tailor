@@ -38,6 +38,7 @@ This is normally a job posting URL. It may instead be the pasted JD, a `file: <p
 - `pdflatex=MISSING` or `latex-packages=MISSING`: say so up front. You can still propose the diff, but nothing compiles until `/setup` sorts the toolchain.
 - `playwright=MISSING`: fine unless a JD link needs rendering from a terminal. Step 1 handles it.
 - `pdftotext=MISSING`: wherever a step below reads PDF text with `pdftotext`, read the PDF file directly instead.
+- `profile=MISSING`: the fit score's Blockers check runs without work-authorization answers (sponsorship and clearance wording count as Soft). Say so in the score card and suggest `/setup`.
 
 **Paths.** `workspace=` is the absolute path of the user's `workspace/` folder, and every `workspace/...` path below means a path inside it. Every `knowledge/...` or `engine/...` path means a path inside `${CLAUDE_PLUGIN_ROOT}`. Engine scripts are at `${CLAUDE_PLUGIN_ROOT}/engine/scripts/`. Always call them as `bash "${CLAUDE_PLUGIN_ROOT}/engine/scripts/<name>.sh" -C "${CLAUDE_PROJECT_DIR}" ...`, so they find the workspace from any working directory. Run each one as its own command, exactly in that form: never chain `;`, `&&`, `|`, or extras like `echo $?` or `pdfinfo` onto it. The pre-approved patterns match only the bare command, so anything added stops the user with a permission prompt, and the exit status reaches you anyway.
 
@@ -46,6 +47,7 @@ This is normally a job posting URL. It may instead be the pasted JD, a `file: <p
 1. `${CLAUDE_PLUGIN_ROOT}/engine/rules/hard-constraints.md`: the 12 Hard Constraints. They override everything else, including the wiki.
 2. `${CLAUDE_PLUGIN_ROOT}/knowledge/wiki/rulebook.md`: the compiled tailoring rulebook, authoritative for every other rule.
 3. `${CLAUDE_PLUGIN_ROOT}/knowledge/wiki/concepts/content-selection.md`: how to score and select master content against the JD. This is the core of every tailor.
+3b. `${CLAUDE_PLUGIN_ROOT}/knowledge/wiki/concepts/fit-scoring.md`: the fit score posted before every diff (step 2.2).
 4. **On demand only**: any other `knowledge/wiki/concepts/*.md` page, when a specific rulebook rule needs its backing detail (find it via `knowledge/wiki/index.md`). Never bulk-read concept pages: the rulebook already compiles them, and each `[page n]` citation there points at the one rule to open.
 5. **Fallback only**: `knowledge/raw/*`, when a wiki page has a demonstrable gap. Flag the gap in your final report.
 
@@ -71,6 +73,7 @@ The wiki is candidate-agnostic and read-only during a tailor. The candidate's fa
    - **Check for an existing tailor** with `test -f "workspace/applications/<Company>/<Role>/resume.tex"`, that one exact path only, never `ls`/glob (Hard Constraint 9). If it exists, stop and ask a choice question before anything else: overwrite and re-tailor that folder / use a slug variant (e.g. a `-2026` or team suffix) / abort.
    - **Parse the JD's requirements.** Extract (a) must-have skills, (b) nice-to-haves, (c) responsibilities, (d) seniority signals, (e) domain keywords, (f) recurring ATS terms with exact casing (`Salesforce`, `PyTorch`, `GAAP`, never lowercased).
 2. **Select from master** (`content-selection.md`). Read `workspace/master-resume.tex` and score every project, bullet, and skill by how directly it evidences a JD requirement. Select the strongest within the budget and bullet caps, order each entry's bullets by relevance, and list every must-have with no evidence as a gap. Never invent experience to fill one.
+2.2. **Score the fit** (`fit-scoring.md`). Rate CV match, Role fit (from the JD's described work, never its title), and Seniority fit 1-5, and check Blockers against `workspace/profile.md` using the JD text only: no outside research (visa-filing history, company reviews, salary data) and no compensation. Post the score card above the step 3 diff. A global score under 3.0 or a Hard blocker stops for one choice question before the diff (header `Fit`): **Tailor anyway** (continue to the diff as normal) / **Stop here** (nothing is written). Any other score continues without asking. The score never changes what the resume claims.
 2.5. **Build the fact inventory.** For every master bullet you intend to use, pull out its atoms: the claim, each metric with its exact figure and unit, the stack/tools, the scope/scale. Transcribe figures character for character (`97.3\%`, `$\sim$5000`, `1,200+`, `7B`), never from memory and never rounded. This inventory, not master's sentence, is what you draft from.
 3. **Propose the diff** (mandatory, before any file is written). Read `${CLAUDE_SKILL_DIR}/references/sizing.md` first and size the draft with its Content Budget.
    - The selection: which projects and bullets were kept and which JD requirement each serves, and what was left out.
@@ -95,7 +98,7 @@ The wiki is candidate-agnostic and read-only during a tailor. The candidate's fa
    - **Overflow:** the checker's page error says how many text lines spilled past page 1 (without `pdftotext`, read page 2 of `workspace/build/<Company>/<Role>/resume.pdf` and count them). Cut at least that much in **one batch** following the One-Page Discipline cut order, and recompile once. Never shrink fonts, margins, or spacing.
    - **Then line fill:** once it fits, read the PDF text (`pdftotext -layout "workspace/applications/<Company>/<Role>/resume.pdf" -`) and fix orphan tails per Hard Constraint 10. This is not machine-checked, so do it yourself.
 7. **Write `resume-diff.md` last**, in one pass, after the PDF is final, using `${CLAUDE_SKILL_DIR}/references/diff-format.md`. It records what actually shipped, including compile-time cuts and any orphan tail that survived trim and expand attempts.
-8. **Report:** the PDF path, the JD source URL, the projected vs. actual fit, the gaps left open, and any wiki gap worth a later ingest.
+8. **Report:** the PDF path, the fit score, the JD source URL, the projected vs. actual fit, the gaps left open, and any wiki gap worth a later ingest.
 
 ## Choice gates (every tailor, no typed answers)
 

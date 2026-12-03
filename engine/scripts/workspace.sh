@@ -144,6 +144,8 @@ status() {
   else
     echo "gitignore=not-a-repo"
   fi
+  # Work-authorization blockers for the /tailor fit score, written by /setup.
+  if [ -f "$WORKSPACE/profile.md" ]; then echo "profile=ok"; else echo "profile=MISSING"; fi
   echo "today=$(date +%Y-%m-%d)"
   # Input files the user dropped in, one inbox-file= line each (newest first).
   if [ -d "$INBOX" ]; then
