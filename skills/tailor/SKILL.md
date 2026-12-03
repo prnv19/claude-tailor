@@ -44,7 +44,7 @@ This is normally a job posting URL. It may instead be the pasted JD, a `file: <p
 
 ## Rules to load first (step 0)
 
-1. `${CLAUDE_PLUGIN_ROOT}/engine/rules/hard-constraints.md`: the 12 Hard Constraints. They override everything else, including the wiki.
+1. `${CLAUDE_PLUGIN_ROOT}/engine/rules/hard-constraints.md`: the 13 Hard Constraints. They override everything else, including the wiki.
 2. `${CLAUDE_PLUGIN_ROOT}/knowledge/wiki/rulebook.md`: the compiled tailoring rulebook, authoritative for every other rule.
 3. `${CLAUDE_PLUGIN_ROOT}/knowledge/wiki/concepts/content-selection.md`: how to score and select master content against the JD. This is the core of every tailor.
 3b. `${CLAUDE_PLUGIN_ROOT}/knowledge/wiki/concepts/fit-scoring.md`: the fit score posted before every diff (step 2.2).

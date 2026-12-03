@@ -1,6 +1,6 @@
 # Resume Tailorer
 
-A **Claude Code plugin** that tailors a one-page, ATS-friendly LaTeX resume (and, on request, a cover letter) to any job description: three commands (`/setup`, `/tailor`, `/cover`), a compiled **knowledge base** of resume-writing rules, and an **engine** that scaffolds, compiles, and mechanically checks every tailored resume. Run `/tailor` with a job description (JD). The agent works out the company and role, proposes a diff against your master resume, asks its questions as multiple-choice gates, and only after you approve writes a tailored `.tex`, a changelog, and a compiled PDF.
+A **Claude Code plugin** that tailors a one-page, ATS-friendly LaTeX resume (and, on request, a cover letter) to any job description: three commands (`/setup`, `/tailor`, `/cover`), a compiled **knowledge base** of resume-writing rules, and an **engine** that scaffolds, compiles, and mechanically checks every tailored resume. Run `/tailor` with a link to a job posting. The agent fetches the job description (JD), scores how well you fit it, works out the company and role, proposes a diff against your master resume, asks its questions as multiple-choice gates, and only after you approve writes a tailored `.tex`, a changelog, and a compiled PDF.
 
 It works for any field. Tailoring selects the most relevant content from your own master resume for each JD, so there are no role playbooks to match.
 
@@ -29,7 +29,8 @@ It works for any field. Tailoring selects the most relevant content from your ow
    /setup ~/Documents/my-resume.pdf
    ```
 
-4. **Tailor:** run `/tailor <jd-link>` with the job posting's URL. In the Claude desktop app it reads the page with the built-in browser; from a terminal it uses the job board's public API or Playwright (and offers to install Playwright when a page needs it). You can also paste the JD after `/tailor`, or use `/tailor file: <path>`. It asks for anything missing (the JD, the company, or the role). It opens with a **fit score** (CV match, role fit judged from the job's actual duties rather than its title, seniority, and blockers such as a posting that won't sponsor a visa when you need one), and asks before going further if the fit is weak or a blocker is found. Review the diff and answer the three choice gates (clarifiers, gaps, proceed). Nothing is written until you pick **Proceed to tailor**.
+   `/setup` asks which template you want (see [Templates](#templates)), shows everything it read from your resume for you to confirm, and ends with two questions (do you need visa sponsorship, can you hold a security clearance) that the fit score uses.
+4. **Tailor:** run `/tailor <jd-link>` with the job posting's URL. Review the fit score and the diff, and answer the choice gates. Nothing is written until you pick **Proceed to tailor**. See [How /tailor works](#how-tailor-works).
 5. **Get the PDF** at `workspace/applications/<Company>/<Role>/resume.pdf`. Optionally run `/cover` for a matching letter.
 
 Your data never lives in the plugin. It goes in a `workspace/` folder inside whatever directory you run Claude Code from:
@@ -37,6 +38,8 @@ Your data never lives in the plugin. It goes in a `workspace/` folder inside wha
 ```
 ~/job-search/workspace/
 ├── master-resume.tex             ← your master (built by /setup)
+├── profile.md                    ← your sponsorship and clearance answers, for the fit score
+├── inbox/                        ← resumes and JD files waiting to be read (processed/ once used)
 ├── applications/<Company>/<Role>/    ← resume.tex, resume-diff.md, jd.md, resume.pdf (+ cover-letter.tex/.pdf)
 └── build/                        ← pdflatex scratch, safe to delete
 ```
@@ -49,11 +52,41 @@ Your data never lives in the plugin. It goes in a `workspace/` folder inside wha
 
 | Command | What it does |
 |---------|--------------|
-| `/setup [resume file]` | Checks the toolchain, creates `workspace/`, imports your resume (PDF/DOCX/.tex/text) into the master, compiles it |
-| `/tailor <jd-link>`, `/tailor <JD>`, or `/tailor file: <path>` | Fetches the posting from its link (built-in browser in the desktop app, `fetch_jd.py` in a terminal), or takes the pasted JD or the file you name, derives Company/Role from the JD (asks if missing) → selects from master → diff → choice gates → writes files → compile + check |
+| `/setup [resume file]` | Checks the toolchain, creates `workspace/`, imports your resume (PDF/DOCX/.tex/text) into the master, compiles it, and asks the two work-authorization questions. Re-run it to re-import, recompile, or update those answers |
+| `/tailor <jd-link>`, `/tailor <JD>`, or `/tailor file: <path>` | Fetches the posting → fit score → selects from master → diff → choice gates → writes files → compile + check |
 | `/cover [Company] [role-slug]` | Cover letter for an existing tailored application (on request only) |
 
 If another plugin or command already uses one of these names, use the namespaced form, e.g. `/resume-tailorer:tailor`.
+
+---
+
+## How /tailor works
+
+1. **Fetch the posting.** In the Claude desktop app, the agent opens the link in the built-in browser (sign in there first for sites like LinkedIn). From a terminal, `engine/scripts/fetch_jd.py` reads Greenhouse, Lever, Ashby, and Workday postings through their public APIs, then the page's schema.org JobPosting data, then renders the page with Playwright, offering the install commands if Playwright is missing. Only the URL is sent to the site. A closed posting is reported instead of tailored. You can also paste the JD or use `/tailor file: <path>`. The posting is saved verbatim as `jd.md`, with its source URL and fetch date, because postings get taken down.
+2. **Company and role.** Read from the posting (asked if missing or ambiguous) and turned into the folder `applications/<Company>/<role-slug>/`. If that folder already has a resume, you choose overwrite, a new slug, or abort.
+3. **Fit score.** Before any drafting, a score card shows how well the job fits your master:
+   ```
+   Fit score: 3.9 / 5  (Stretch)
+   CV match     4  14 of 17 weighted requirements covered, gaps in Tableau and SQL
+   Role fit     4  forecasting and reporting match, the vendor management is new
+   Seniority    3  asks 3-5 years, master shows about 2
+   Blockers     None
+   ```
+   CV match counts the JD requirements your master already evidences. Role fit compares the job's described duties with what your bullets actually do, ignoring the title. Seniority compares the years or level asked for with yours. Blockers are hard requirements you can't meet, such as "no visa sponsorship" when your `/setup` answers say you need it, a required clearance, or a missing license. Everything comes from the posting text and your master: no outside research and no salary comparison. A score under 3.0 or a blocker asks **Tailor anyway** / **Stop here**. Anything else carries on. Rubric: [`fit-scoring.md`](./knowledge/wiki/concepts/fit-scoring.md).
+4. **Diff.** The agent selects the master content that best evidences the JD, rewrites each bullet fresh in the JD's vocabulary, and shows every change as BEFORE → AFTER with a reason, plus what was dropped, the JD requirements with no evidence (gaps), and a projection of how many lines it fills on the page.
+5. **Choice gates**, all multiple choice: **clarifiers** (only questions whose answer changes the draft), **gaps** (add a truthful bullet, cover indirectly, leave as a gap, or drop the keyword), and **confirm**, which shows the company, role, output folder, and planned changes. Nothing is written before **Proceed to tailor**.
+6. **Write, compile, check.** The master is copied in so the template is byte-identical, the bullets are regenerated, and `compile.sh` builds the PDF and runs `check_resume.py` against the hard rules below. An overflow is cut in one batch, then short last lines are fixed.
+7. **Changelog.** `resume-diff.md` records what shipped: the fit score, the keyword map, every change, and the open gaps.
+
+---
+
+## Templates
+
+`/setup` asks which look you want, and every tailored resume copies the master's preamble exactly.
+
+- **Career-ops (default).** Helvetica, teal headline and section headings, purple company and project names, a gradient rule under your name. Each tailored resume gets a **headline** (the target job title), a 2-3 sentence **Professional Summary** written fresh for that JD (the master's stays blank on purpose), and **one bold proof** per bullet, its strongest metric or result.
+- **Classic.** Navy Computer Modern with contact icons, no summary.
+- **Your own layout.** A `.tex` resume can keep its look. `/setup` adds a small block of the commands the engine reads, styled like the rest of your file, and measures how many lines fit on your page.
 
 ---
 
@@ -63,6 +96,7 @@ If another plugin or command already uses one of these names, use the namespaced
 - **Truthful.** Rephrase and reorder only. No invented employers, schools, projects, tools, or metrics: every entry heading and every number must match master byte-for-byte (machine-checked).
 - **Diff first, choices not typing.** You see BEFORE → AFTER and answer multiple-choice gates before any file is written.
 - **Compose fresh.** Tailored bullets are rewritten from master's facts, not lightly reworded (machine-checked).
+- **Recruiter-scan format** (career-ops template). A headline, a fresh summary, and at most one bold span per bullet, with every summary number taken from master (machine-checked).
 - **Layout-strict.** Single column, the master's preamble verbatim, template spacing untouched (machine-checked).
 - **Bullet caps.** Internships 1 bullet, other roles 2-3, projects 1 (max 2) (machine-checked).
 - **Every experience entry stays**, in reverse-chronological order (machine-checked).
@@ -92,14 +126,14 @@ claude-tailor/                the plugin root
 ├── .claude-plugin/           plugin.json, marketplace.json
 ├── skills/
 │   ├── setup/                /setup: toolchain check, import your resume into the master
-│   ├── tailor/               /tailor: JD → diff → choice gates → one-page PDF
+│   ├── tailor/               /tailor: JD link → fit score → diff → choice gates → one-page PDF
 │   │   └── references/       sizing.md (content budget), diff-format.md
 │   └── cover/                /cover: cover letter for a tailored application
 ├── hooks/                    guard that blocks browsing past applications
 ├── engine/
-│   ├── rules/                hard-constraints.md: the 12 non-negotiable rules
-│   ├── scripts/              workspace.sh, scaffold.sh, compile.sh, check_resume.py
-│   └── templates/            master-resume.tex
+│   ├── rules/                hard-constraints.md: the 13 non-negotiable rules
+│   ├── scripts/              workspace.sh, scaffold.sh, compile.sh, check_resume.py, fetch_jd.py
+│   └── templates/            master-resume.tex (career-ops), master-resume-classic.tex
 ├── knowledge/                what makes a good resume, no personal data (see knowledge/README.md)
 │   ├── raw/                  research notes per source
 │   └── wiki/                 rulebook.md, concepts/, sources/, index.md, log.md
@@ -111,9 +145,17 @@ claude-tailor/                the plugin root
 
 ## Knowledge base
 
-`knowledge/wiki/rulebook.md` is the compiled rulebook: 10 highlights, then the rules in the order the tailoring workflow uses them, each cited to one of 10 concept pages that cite their sources. The rules are **field-agnostic**: there are no role playbooks. Tailoring scores your master's content against the JD and selects the most relevant (`concepts/content-selection.md`), so it works for any field. The wiki holds **no personal data**: your evidence comes only from your master at tailoring time.
+`knowledge/wiki/rulebook.md` is the compiled rulebook: 10 highlights, then the rules in the order the tailoring workflow uses them, each cited to one of 10 concept pages that cite their sources. The rules are **field-agnostic**: there are no role playbooks. Tailoring scores your master's content against the JD and selects the most relevant (`concepts/content-selection.md`), so it works for any field. `concepts/fit-scoring.md` holds the fit-score rubric. The wiki holds **no personal data**: your evidence comes only from your master at tailoring time.
 
 See [`knowledge/wiki/index.md`](./knowledge/wiki/index.md) for the full catalog. `ingest <file>` and `lint` maintain the wiki, in a Claude Code session opened in this repo (see [`.claude/CLAUDE.md`](./.claude/CLAUDE.md)).
+
+---
+
+## Upgrading from an earlier version
+
+- **Before 0.5.0** there was no fit score. Re-run `/setup` and pick **Update work authorization** to answer the sponsorship and clearance questions. Until then, `/tailor` still scores, but treats that wording as a note rather than a blocker.
+- **Before 0.4.0** `/tailor` took only a pasted JD. Links now work, and pasting still does.
+- An existing master keeps its template. Nothing is converted unless you re-import with `/setup`.
 
 ---
 

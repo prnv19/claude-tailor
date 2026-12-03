@@ -30,7 +30,7 @@ Resume-Tailorer/                  # = the plugin root (CLAUDE_PLUGIN_ROOT when i
     hooks.json                    # plugin hook registration (PreToolUse guard)
     guard_workspace.py            # blocks browsing workspace/applications/ (Hard Constraint 9)
   engine/
-    rules/hard-constraints.md     # SCHEMA: the 12 Hard Constraints (overrides the wiki)
+    rules/hard-constraints.md     # SCHEMA: the 13 Hard Constraints (overrides the wiki)
     scripts/
       workspace.sh                # status | init | backup | compile-master (/setup and every preflight)
       scaffold.sh                 # scaffold applications/<Company>/<Role>/resume.tex from master
