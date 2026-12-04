@@ -93,3 +93,7 @@ Three fictional candidates (an ICU nurse, a lifecycle marketer, a construction p
 ## [2026-12-03] schema | fit score at the start of /tailor
 
 Added `concepts/fit-scoring.md`, adapted from career-ops' evaluation score: CV match, Role fit judged from the JD's described work rather than its title, and Seniority fit, each 1-5, rolled into a weighted global score with career-ops' bands, plus a Blockers check against `workspace/profile.md` (JD text only, no outside research, no compensation). `/setup` gained Step 6.5, two choice questions on visa sponsorship and security clearance that write the profile, and `workspace.sh status` reports `profile=ok|MISSING`. `/tailor` scores at step 2.2, posts a score card above the diff, and asks Tailor anyway / Stop here only for a score under 3.0 or a Hard blocker.
+
+## [2026-12-03] concept | fit score becomes its own gate
+
+The fit score now posts alone before any diff work, and every `/tailor` asks Tailor / Skip on it, not only under 3.0 or on a Hard blocker. Updated `concepts/fit-scoring.md` Rules 6-7 and `/tailor` step 2.2.

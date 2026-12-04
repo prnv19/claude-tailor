@@ -71,8 +71,8 @@ Global = 0.45 × CV match + 0.35 × Role fit + 0.20 × Seniority fit, rounded to
 | Strong fit | 4.5-5.0 | Tailor |
 | Good fit | 4.0-4.4 | Tailor |
 | Stretch | 3.0-3.9 | Tailor, with the gaps in view |
-| Weak fit | below 3.0 | Ask before tailoring |
-| Any band with a Hard blocker | | Ask before tailoring |
+| Weak fit | below 3.0 | Flagged in the Tailor / Skip question |
+| Any band with a Hard blocker | | Flagged in the Tailor / Skip question |
 
 ## Rules for the tailoring agent
 
@@ -81,7 +81,7 @@ Global = 0.45 × CV match + 0.35 × Role fit + 0.20 × Seniority fit, rounded to
 3. Never score compensation, and never let pay, location, or company prestige move the number.
 4. Judge Role fit from the JD's described work, never its title, and say in the rationale which duties matched and which didn't.
 5. Every dimension gets a one-line rationale citing evidence: requirement counts for CV match, matched and unmatched duties for Role fit, the years or level signals for Seniority, and a short quote of the JD's wording for any blocker.
-6. Post the score card above the step 3 diff in this shape:
+6. Post the score card on its own, before the fact inventory and the step 3 diff, in this shape:
    ```
    Fit score: 3.9 / 5  (Stretch)
    CV match     4  14 of 17 weighted requirements covered, gaps in Tableau and SQL
@@ -89,7 +89,7 @@ Global = 0.45 × CV match + 0.35 × Role fit + 0.20 × Seniority fit, rounded to
    Seniority    3  asks 3-5 years, master shows about 2
    Blockers     None
    ```
-7. A Weak fit or a Hard blocker stops the tailor for one choice question before the diff (`Fit` header): **Tailor anyway** (continue to the diff as normal) / **Stop here** (nothing is written). For any other band, continue without asking.
+7. Every score stops for one choice question (`Fit` header) before any diff work: **Tailor** (go on to the fact inventory, diff, and gates) / **Skip** (stop here, nothing is written). A Weak fit or a Hard blocker is called out in the question text, but the choice is asked for every band.
 8. A score never changes what the resume claims. It informs whether to tailor, and the gaps it finds feed Gate 2 as usual.
 9. Record the score card in `resume-diff.md` under `### Fit score`.
 10. If `workspace/profile.md` is missing, treat sponsorship and clearance wording as Soft, say the blocker check ran without a profile, and suggest `/setup` to answer its work-authorization questions.
